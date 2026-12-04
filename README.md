@@ -360,14 +360,6 @@ mca.gov.in blocks automated downloads, so they were taken from copies hosted by 
 
 ---
 
-## Design choices
-
-**RAG and LLM**
-- **No LangChain or LlamaIndex.** Each RAG step (chunk, embed, retrieve, prompt, answer) is a small plain function, so the logic is easy to read and debug.
-- **Time words set the date filter.** Semantic search matches meaning, not dates, so "news this week" used to return a 2020 article. If the question says "today", "this week", "latest" or "this month" and no date filter is set, the app searches only that window, shows a note saying so, and falls back to all dates if the window has no news.
-- **Defence against prompt injection.** The system prompt tells the model to treat sources as information only, and the sources are numbered and kept separate from the question.
-- **Fallback model on rate limits.** Each Groq model has its own free daily quota. If `gpt-oss-20b` hits its limit, `llm.py` retries once on `gpt-oss-120b`. Without this, the SDK's own retries made users wait about a minute before seeing an error. If both are used up, the user sees a clear "free AI quota used up" message.
-- **Built for the free tier.** `reasoning_effort="low"` for gpt-oss models, pauses between LLM calls, and at most 30 tagging calls per refresh. Every LLM call is wrapped in `try/except`, so the app shows a friendly message instead of crashing.
 
 **Data and ML**
 - **CSR publisher feeds added.** Google News RSS links are redirect pages, so trafilatura could only get the headline for about 99% of those articles. The CSR publisher feeds link straight to the article and give full text.
@@ -376,25 +368,3 @@ mca.gov.in blocks automated downloads, so they were taken from copies hosted by 
 - **Clean state names.** The LLM sometimes returns a city ("Mumbai"), a variant ("Jammu & Kashmir") or a Hindi name. `ingest/states.py` maps every value onto the official 28 states and 8 union territories.
 - **`None` vs `"Unknown"` tags.** `None` means "not tagged yet, or the call failed". `"Unknown"` means "the LLM read it and found nothing". So a backfill only retries what it needs to, and never pays twice for the same article.
 - **Upsert with stable chunk IDs** (`news-{id}-{n}`, `doc-{file}-{page}-{n}`), so re-indexing never creates duplicates.
-
-**App**
-- **Streamlit imports the functions directly** instead of calling the FastAPI server, so the whole app deploys as one service on Streamlit Community Cloud. The API is for local use and Docker.
-- **Hourly refresh without threads.** Each page load checks the time of the last refresh. This is simpler and more reliable on Streamlit than background threads.
-- **Native Streamlit styling, no custom CSS.** Colours, fonts and light/dark mode are set in `.streamlit/config.toml`: a teal accent, serif headings, and text colours checked for WCAG AA contrast. The layout uses only built-in elements: chat bubbles, metric cards, bordered chart cards and Material icons.
-
-## Limitations
-
-- Most Google News articles only have their headline as text, so answers about them are shallow.
-- The classifier has only 199 labels, so the scores have wide error bars, and Rural Development (12 examples) is not learned yet.
-- The Schedule VII PDF is the original 2013 Gazette text (items i to x). Later amendments, such as disaster management (2019), are not in it. The 2021 MCA FAQ covers some of the newer rules.
-- Time words are found with a simple keyword list, so phrasing such as "in the last few days" is not recognised. Use the sidebar date filter for those.
-- The evaluation uses keyword matching, which is simple but can miss correct answers that are worded differently.
-- Groq's free tier limits tokens per minute and per day, which slows down bulk jobs such as tagging the whole backlog.
-- On Streamlit Community Cloud the SQLite database and Chroma index live on the container's disk and are rebuilt after a restart.
-
-## Future work
-
-- Resolve Google News redirect links to get full text for all articles.
-- Collect more human-reviewed labels to improve the classifier, especially Rural Development.
-- Judge answer quality with an LLM-as-judge or human review, instead of only keyword matching.
-- Store the data in a hosted database so it survives restarts.
