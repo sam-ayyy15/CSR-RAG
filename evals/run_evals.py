@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from llm import LLM_ERROR_MESSAGE
+from llm import LLM_ERRORS
 from rag.answer import get_answer
 
 QUESTIONS_CSV = Path(__file__).parent / "questions.csv"
@@ -40,7 +40,7 @@ def evaluate_question(row) -> dict:
         "answer_correct": None if should_refuse else keyword in result["answer"].lower(),
         "refused_correctly": is_refusal(result["answer"]) if should_refuse else None,
         "time": result["time_taken"],
-        "llm_error": result["answer"] == LLM_ERROR_MESSAGE,
+        "llm_error": result["answer"] in LLM_ERRORS,
         "answer": result["answer"],
     }
 

@@ -81,6 +81,9 @@ def chat_tab(days: int, sector: str) -> None:
     with st.spinner("Searching the news and writing an answer..."):
         result = get_answer(question, days=days, sector=sector)
     st.markdown(result["answer"])
+    if result.get("auto_days"):
+        st.caption(f"Your question mentions a time, so only news from the last "
+                   f"{result['auto_days']} days was searched.")
     st.caption(f"Answered in {result['time_taken']}s using {result['num_chunks']} sources")
     for source in result["sources"]:
         show_source(source)

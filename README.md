@@ -134,6 +134,8 @@ Version 2 got worse because after the review "Other" made up 46% of the labels, 
 - **`None` vs `"Unknown"` tags.** `None` means "not tagged yet, or the LLM call failed", and `"Unknown"` means "the LLM read it and it names no company/state". So `python -m ingest.refresh --tag-all` only retries articles that still need it, and never pays twice for the same article.
 - **Prompt-injection defence:** the system prompt tells the model to treat sources as information only, and sources are clearly numbered and separated from the question.
 - **Free-tier aware:** `reasoning_effort="low"` for gpt-oss models, pauses between LLM calls, and at most 30 LLM tagging calls per refresh, so a cold start stays quick. Every LLM call is wrapped in `try/except` and the app shows a friendly message instead of crashing.
+- **Time words set the date filter.** Semantic search matches meaning, not dates, so "news this week" used to return a 2020 article. If the question says "today", "this week", "latest" or "this month" and no date filter is set, the app searches only that window (and shows a note saying so), falling back to all dates if the window has no news.
+- **Fallback model on rate limits.** Each Groq model has its own free daily quota. If `gpt-oss-20b` hits its limit, `llm.py` immediately retries once on `gpt-oss-120b` (`LLM_FALLBACK_MODEL`). Without this, the SDK's own retries made users wait about a minute before seeing an error. If both are used up, the user sees a clear "free AI quota used up" message.
 - **Hourly refresh without threads:** the app checks the time of the last refresh on each page load and refreshes if it was more than 60 minutes ago. Simpler and more reliable on Streamlit than background threads.
 - **Upsert with stable chunk IDs** (`news-{id}-{n}`, `doc-{file}-{page}-{n}`), so re-indexing never creates duplicates.
 
@@ -142,7 +144,7 @@ Version 2 got worse because after the review "Other" made up 46% of the labels, 
 - Most Google News articles only have their headline as text (see above), so answers about them are shallow.
 - The classifier has only 199 labels, so the scores have wide error bars, and Rural Development (12 examples) is not learned yet.
 - The Schedule VII PDF in `rag/docs/` is the original 2013 Gazette text (items i-x). Later amendments (for example disaster management, added in 2019) are not in it. The 2021 MCA FAQ covers some of the newer rules.
-- Semantic search does not understand time words like "this week". Use the sidebar date filter for that.
+- Time words are detected with a simple keyword list, so phrasing such as "in the last few days" is not recognised. Use the sidebar date filter for those.
 - Evaluation uses keyword matching, which is simple but can miss correct answers that are worded differently.
 - Groq's free tier limits tokens per minute and per day, which slows down bulk jobs such as tagging the whole backlog.
 - On Streamlit Community Cloud the SQLite database and Chroma index live on the container's disk and are rebuilt after a restart.
@@ -151,6 +153,5 @@ Version 2 got worse because after the review "Other" made up 46% of the labels, 
 
 - Resolve Google News redirect links to get full text for all articles.
 - Use more and human-reviewed labels, including headline-only articles, to improve the classifier.
-- Detect time words in questions ("this week", "last month") and set the date filter automatically.
 - Use an LLM-as-judge or human review for answer quality, instead of only keyword matching.
 - Store the data in a hosted database so it survives restarts.

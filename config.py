@@ -13,6 +13,8 @@ load_dotenv()
 # Secrets and model choice
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-20b")
+# Used only when LLM_MODEL hits its free-tier rate limit (set to "" to disable)
+LLM_FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL", "openai/gpt-oss-120b")
 EMBED_MODEL = "all-MiniLM-L6-v2"
 
 # Paths

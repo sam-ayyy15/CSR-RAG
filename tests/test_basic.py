@@ -10,7 +10,7 @@ from app.api import app
 from ingest.database import init_db, save_article
 from ingest.states import normalize_state
 from ml.train_classifier import ensure_model, predict_sector
-from rag.answer import build_filter, clean_answer
+from rag.answer import build_filter, clean_answer, guess_days
 from rag.embed import chunk_text
 
 
@@ -56,6 +56,12 @@ def test_normalize_state():
     assert normalize_state("New Delhi") == "Delhi"
     assert normalize_state("North Tripura") == "Tripura"
     assert normalize_state("Atlantis") is None
+
+
+def test_guess_days_from_time_words():
+    assert guess_days("What CSR news is there this week?") == 7
+    assert guess_days("Any CSR updates today?") == 1
+    assert guess_days("What are the rules for unspent CSR money?") is None
 
 
 def test_health_endpoint():

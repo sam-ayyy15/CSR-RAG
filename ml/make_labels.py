@@ -9,7 +9,7 @@ import pandas as pd
 
 import config
 from ingest.database import get_connection
-from llm import LLM_ERROR_MESSAGE, ask_llm
+from llm import LLM_ERRORS, ask_llm
 
 NUM_ARTICLES = 150
 SECONDS_BETWEEN_CALLS = 2  # stay under the Groq free-tier rate limit
@@ -49,7 +49,7 @@ def suggest_sector(title: str, text: str) -> str:
     prompt = LABEL_PROMPT.format(sectors=", ".join(config.SECTORS),
                                  title=title, text=text)
     reply = ask_llm(prompt)
-    if reply == LLM_ERROR_MESSAGE:
+    if reply in LLM_ERRORS:
         return None  # don't turn an API error into a fake "Other" label
     return parse_sector(reply)
 
