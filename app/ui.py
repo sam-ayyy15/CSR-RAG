@@ -1,6 +1,6 @@
 """
-Streamlit web app for CSR News Copilot: a Chat tab (RAG answers with sources)
-and a Dashboard tab (charts). It imports the Python functions directly instead of
+Streamlit web app for CSR News Copilot: the page layout, sidebar filters and
+start-up refresh. The Chat tab is in app/chat.py and the Dashboard tab in app/dashboard.py. It imports the Python functions directly instead of
 calling the FastAPI server, so it deploys as one app on Streamlit Community Cloud.
 """
 import sys
@@ -12,15 +12,15 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import config  # noqa: E402
+from app.chat import chat_tab  # noqa: E402
 from app.dashboard import show_dashboard  # noqa: E402
 from ingest.database import get_articles, init_db  # noqa: E402
 from ingest.refresh import minutes_since_refresh, run_refresh  # noqa: E402
 from ml.train_classifier import ensure_model  # noqa: E402
-from rag.answer import get_answer  # noqa: E402
 from rag.embed import get_collection, get_model, index_pdfs  # noqa: E402
 
 REFRESH_EVERY_MINUTES = 60
-DATE_OPTIONS = {"Last 24 hours": 1, "Last 7 days": 7, "Last 30 days": 30, "All": None}
+DATE_OPTIONS = {"24 h": 1, "7 days": 7, "30 days": 30, "All": None}
 
 
 @st.cache_resource
@@ -51,51 +51,32 @@ def startup() -> None:
 
 def sidebar() -> tuple:
     """Filters, refresh button and last-updated time. Returns (days, sector)."""
-    st.sidebar.header("Filters")
-    days = DATE_OPTIONS[st.sidebar.selectbox("Date", list(DATE_OPTIONS), index=3)]
-    sector = st.sidebar.selectbox("Sector", ["All"] + config.SECTORS)
-    if st.sidebar.button("Refresh now"):
-        refresh_data("Manual refresh")
-    minutes = minutes_since_refresh()
-    if minutes != float("inf"):
-        st.sidebar.caption(f"Last updated: {int(minutes)} minutes ago")
-    return days, None if sector == "All" else sector
-
-
-def show_source(source: dict) -> None:
-    """One source card under the answer."""
-    with st.container(border=True):
-        if source["type"] == "rules":
-            st.markdown(f"**[{source['number']}] {source['title']}** (page {source['page']})")
-        else:
-            st.markdown(f"**[{source['number']}] [{source['title']}]({source['link']})**")
-            st.caption(f"{source['date']} · {source['sector']}")
-
-
-def chat_tab(days: int, sector: str) -> None:
-    """Question box, answer, and source cards."""
-    question = st.text_input("Ask about CSR news in India",
-                             placeholder="e.g. Which companies funded education projects this month?")
-    if not question:
-        return
-    with st.spinner("Searching the news and writing an answer..."):
-        result = get_answer(question, days=days, sector=sector)
-    st.markdown(result["answer"])
-    if result.get("auto_days"):
-        st.caption(f"Your question mentions a time, so only news from the last "
-                   f"{result['auto_days']} days was searched.")
-    st.caption(f"Answered in {result['time_taken']}s using {result['num_chunks']} sources")
-    for source in result["sources"]:
-        show_source(source)
+    with st.sidebar:
+        st.header("Filters", icon=":material/tune:")
+        period = st.segmented_control("Published in the last", list(DATE_OPTIONS),
+                                      default="All", required=True)
+        sector = st.selectbox("Sector", ["All"] + config.SECTORS)
+        st.space("small")
+        if st.button("Refresh now", icon=":material/refresh:", width="stretch"):
+            refresh_data("Manual refresh")
+        minutes = minutes_since_refresh()
+        if minutes != float("inf"):
+            st.caption(f":material/schedule: News last updated {int(minutes)} min ago. "
+                       "Refreshes automatically every hour.")
+        st.space("medium")
+        st.caption("Sources: Google News, indiacsr.in, thecsruniverse.com, csrmandate.org, "
+                   "plus Schedule VII, the CSR Rules and the MCA CSR FAQs.")
+    return DATE_OPTIONS[period], None if sector == "All" else sector
 
 
 def main() -> None:
-    st.set_page_config(page_title="CSR News Copilot", layout="wide")
-    st.title("CSR News Copilot")
-    st.caption("Live Indian CSR news, sorted by sector, with cited answers.")
+    st.set_page_config(page_title="CSR News Copilot", page_icon=":material/eco:",
+                       layout="wide")
+    st.title("CSR News Copilot", icon=":material/eco:", anchor=False)
+    st.caption("Live Indian CSR news, sorted by sector, with answers that cite their sources.")
     startup()
     days, sector = sidebar()
-    chat, dashboard = st.tabs(["Chat", "Dashboard"])
+    chat, dashboard = st.tabs([":material/forum: Chat", ":material/monitoring: Dashboard"])
     with chat:
         chat_tab(days, sector)
     with dashboard:

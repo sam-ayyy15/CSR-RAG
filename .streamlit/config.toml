@@ -1,0 +1,70 @@
+# App theme: adapted from Streamlit's "warm editorial" template.
+# Paper-toned background and serif headings (a news feel), with a deep teal
+# accent for the social-impact theme. Light and dark modes are both defined,
+# so the appearance toggle in the app menu keeps working.
+
+[theme]
+font = "'Instrument Sans':https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap"
+headingFont = "'Fraunces':https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..800&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..600&display=swap"
+baseFontSize = 15
+headingFontSizes = ["36px", "22px", "18px", "15px", "14px", "12px"]
+headingFontWeights = [650, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.9rem"
+metricValueFontWeight = 600
+baseRadius = "large"
+buttonRadius = "full"
+showSidebarBorder = false
+linkUnderline = false
+paddingTop = "1.5rem"
+paddingBottom = "3rem"
+
+[theme.sidebar]
+paddingTop = "1rem"
+
+[theme.light]
+primaryColor = "#0F766E"
+backgroundColor = "#FBF9F4"
+secondaryBackgroundColor = "#F2EDE3"
+codeBackgroundColor = "#F2EDE3"
+textColor = "#1F1A14"
+linkColor = "#0F766E"
+borderColor = "#E5DDCF"
+greenColor = "#3F7D20"
+chartCategoricalColors = ["#0F766E", "#C2410C", "#5B5BD6", "#B7791F", "#BE185D", "#0369A1"]
+chartSequentialColors = ["#E6F4F1", "#C9E8E2", "#A3D7CE", "#76C2B6", "#4AAA9C", "#2A9184", "#0F766E", "#0B5F58", "#084843", "#05332F"]
+dataframeBorderColor = "#E5DDCF"
+dataframeHeaderBackgroundColor = "#F5F0E7"
+dataframeHeaderTextColor = "#5E554A"
+
+[theme.light.sidebar]
+backgroundColor = "#F4EFE6"
+secondaryBackgroundColor = "#EAE3D6"
+codeBackgroundColor = "#EAE3D6"
+textColor = "#1F1A14"
+borderColor = "#E0D7C7"
+primaryColor = "#0F766E"
+linkColor = "#0F766E"
+
+[theme.dark]
+primaryColor = "#0F766E"
+backgroundColor = "#15130F"
+secondaryBackgroundColor = "#211D18"
+codeBackgroundColor = "#211D18"
+textColor = "#EEE8DE"
+linkColor = "#5EC9B8"
+borderColor = "#342E26"
+chartCategoricalColors = ["#2BB3A3", "#E0703A", "#7B76EE", "#C08A1C", "#E0558F", "#3A9BDA"]
+chartSequentialColors = ["#0F2421", "#123430", "#16443F", "#1A564F", "#1F6960", "#257D72", "#2C9285", "#45A99B", "#6FC2B5", "#A3DBD1"]
+dataframeBorderColor = "#342E26"
+dataframeHeaderBackgroundColor = "#1B1814"
+dataframeHeaderTextColor = "#B3A99B"
+
+[theme.dark.sidebar]
+backgroundColor = "#1A1713"
+secondaryBackgroundColor = "#26211B"
+codeBackgroundColor = "#26211B"
+textColor = "#EEE8DE"
+borderColor = "#342E26"
+primaryColor = "#0F766E"
+linkColor = "#5EC9B8"
