@@ -5,6 +5,5 @@ data/
 __pycache__/
 *.joblib
 .pytest_cache/
-CLAUDE.md
 *.png
 .streamlit/secrets.toml
