@@ -1,0 +1,20 @@
+# CPU-only PyTorch (for sentence-transformers): avoids ~2 GB of CUDA downloads
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+feedparser
+trafilatura
+scikit-learn
+joblib
+sentence-transformers
+chromadb
+groq
+fastapi
+uvicorn
+streamlit
+pandas
+plotly
+pypdf
+apscheduler
+python-dotenv
+pytest
+httpx
