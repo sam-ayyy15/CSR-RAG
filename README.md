@@ -14,11 +14,10 @@ and answers questions with numbered citations (RAG).
 ![Groq](https://img.shields.io/badge/LLM-Groq%20gpt--oss-F55036)
 ![No LangChain](https://img.shields.io/badge/RAG-hand--written%2C%20no%20LangChain-0F766E)
 
-**[Live demo](#)** _(add your Streamlit Community Cloud link here)_ ·
+**[Live demo](#)** _(https://csr-rag.streamlit.app/)_ ·
 [How it works](#how-it-works) ·
 [Results](#results) ·
 [Run it](#how-to-run) ·
-[Design choices](#design-choices)
 
 </div>
 
