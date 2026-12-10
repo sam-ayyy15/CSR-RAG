@@ -12,7 +12,6 @@ and answers questions with numbered citations (RAG).
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-classifier-F7931E?logo=scikitlearn&logoColor=white)
 ![Chroma](https://img.shields.io/badge/Chroma-vector%20DB-5A3FC0)
 ![Groq](https://img.shields.io/badge/LLM-Groq%20gpt--oss-F55036)
-![No LangChain](https://img.shields.io/badge/RAG-hand--written%2C%20no%20LangChain-0F766E)
 
 **[Live demo](#)** _(https://csr-rag.streamlit.app/)_ ·
 [How it works](#how-it-works) ·
